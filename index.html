@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hygiene & Body Defense RPG — Grade 6</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #0f172a;
+    --border: #334155;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --neutral: #94a3b8;
+    --text: #f8fafc;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #1e293b, #0b1324);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.55rem; color: var(--accent); }
+  header p { margin: 4px 0 0; color: var(--neutral); font-size: 0.92rem; }
+  .btn {
+    background: #0284c7;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .btn:hover { background: #0369a1; transform: translateY(-1px); }
+  .btn.secondary { background: #334155; }
+  .btn.secondary:hover { background: #475569; }
+
+  .hud {
+    display: grid;
+    grid-template-columns: 165px 1fr;
+    gap: 18px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 18px;
+    align-items: center;
+  }
+  @media (max-width: 640px) { .hud { grid-template-columns: 1fr; text-align: center; } }
+
+  .avatar-box {
+    background: var(--panel-2);
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 145px;
+  }
+  .avatar-emoji {
+    font-size: 3.4rem;
+    line-height: 1.1;
+    transition: transform 0.25s ease;
+  }
+  .avatar-emoji.hurt { transform: scale(0.92) rotate(-6deg); }
+  .avatar-emoji.heal { transform: scale(1.12); }
+  .avatar-name-display {
+    margin-top: 8px;
+    font-size: 0.95rem;
+    color: var(--text);
+    font-weight: 800;
+    word-break: break-word;
+    text-align: center;
+  }
+  .avatar-role {
+    font-size: 0.75rem;
+    color: var(--neutral);
+    font-weight: 600;
+  }
+
+  .meters { display: flex; flex-direction: column; gap: 12px; }
+  .meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .bar-track {
+    width: 100%;
+    height: 18px;
+    background: var(--panel-2);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .bar-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--green);
+    transition: width 0.4s ease, background-color 0.4s ease;
+  }
+  .hud-meta {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 0.88rem;
+    color: var(--neutral);
+  }
+  .hud-meta span strong { color: var(--text); }
+  .score-badge {
+    color: var(--yellow) !important;
+    font-size: 0.98rem;
+  }
+
+  .quest-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .start-screen {
+    text-align: center;
+    max-width: 480px;
+    margin: 10px auto;
+  }
+  .start-emoji {
+    font-size: 4.5rem;
+    margin-bottom: 8px;
+    display: inline-block;
+  }
+  .name-input-group {
+    display: flex;
+    gap: 10px;
+    margin: 16px 0;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .name-input {
+    flex: 1;
+    min-width: 210px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
+    outline: none;
+  }
+  .name-input:focus {
+    border-color: var(--accent);
+  }
+
+  .tag {
+    display: inline-block;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .scenario-text {
+    font-size: 1.12rem;
+    font-weight: 600;
+    margin: 0 0 16px;
+  }
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .choice-btn {
+    text-align: left;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 0.98rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #162238;
+    transform: translateX(3px);
+  }
+  .choice-btn:disabled { cursor: default; opacity: 0.88; }
+
+  .feedback {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border-left: 4px solid var(--accent);
+    background: var(--panel-2);
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.good { border-left-color: var(--green); }
+  .feedback.bad { border-left-color: var(--red); }
+  .feedback.flat { border-left-color: var(--yellow); }
+  .delta-pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    margin-right: 6px;
+    margin-bottom: 4px;
+  }
+  .delta-good { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+  .delta-bad { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+  .delta-flat { background: rgba(234, 179, 8, 0.2); color: #facc15; }
+  .delta-score { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+
+  .next-row {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .summary-box { text-align: center; padding: 10px 0; }
+  .summary-emoji { font-size: 4.5rem; margin-bottom: 6px; }
+  .summary-char-name {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0 0 4px;
+  }
+  .summary-rank {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0 0 18px;
+  }
+  .summary-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    max-width: 600px;
+    margin: 0 auto 20px;
+  }
+  @media (max-width: 560px) { .summary-stats-grid { grid-template-columns: 1fr; } }
+  .stat-tile {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .stat-tile-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--neutral);
+    margin-bottom: 4px;
+  }
+  .stat-tile-val {
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+  .log-list {
+    text-align: left;
+    margin-top: 18px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    max-height: 260px;
+    overflow-y: auto;
+    font-size: 0.9rem;
+  }
+  .log-item { padding: 6px 0; border-bottom: 1px solid #1e293b; }
+  .log-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🛡️ Hygiene & Body Defense RPG</h1>
+      <p>Name your hero, make smart daily choices, and protect your health & hygiene shield!</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn secondary" id="modeBtn" onclick="toggleMode()">Run Length: 12 Qs</button>
+      <button class="btn" onclick="openSetupScreen()">🎲 New Character</button>
+    </div>
+  </header>
+
+  <section class="hud">
+    <div class="avatar-box">
+      <div class="avatar-emoji" id="avatarEmoji">🧒</div>
+      <div class="avatar-name-display" id="avatarName">Explorer</div>
+      <div class="avatar-role" id="avatarRole">Kid Hero</div>
+    </div>
+    <div class="meters">
+      <div>
+        <div class="meter-top">
+          <span>❤️ Character Health Bar</span>
+          <span id="hpText">100 / 100 HP</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="hpBar"></div>
+        </div>
+      </div>
+      <div>
+        <div class="meter-top">
+          <span>🧼 Hygiene & Defense Shield</span>
+          <span id="hygieneText">80%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="hygieneBar" style="width:80%; background:#38bdf8;"></div>
+        </div>
+      </div>
+      <div class="hud-meta">
+        <span>⭐ Score: <strong class="score-badge" id="scoreText">0 pts</strong></span>
+        <span>Encounter: <strong id="qProgress">0 / 12</strong></span>
+        <span>Smart: <strong id="smartCount">0</strong></span>
+        <span>Neutral: <strong id="neutralCount">0</strong></span>
+        <span>Risky: <strong id="riskCount">0</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <main class="quest-card" id="gameCard"></main>
+</div>
+
+<script>
+const AVATARS = [
+  { emoji: "🧒", label: "Kid Hero" },
+  { emoji: "🧑🏽", label: "Lab Scout" },
+  { emoji: "👧🏻", label: "Field Ranger" },
+  { emoji: "🤖", label: "Bio-Bot" },
+  { emoji: "🐸", label: "Pond Cadet" },
+  { emoji: "🦊", label: "Swift Fox" },
+  { emoji: "🐱", label: "Whisker Guard" },
+  { emoji: "🐢", label: "Shell Defender" },
+  { emoji: "🐧", label: "Ice Adventurer" },
+  { emoji: "🐼", label: "Bamboo Keeper" },
+  { emoji: "🦉", label: "Night Watcher" },
+  { emoji: "🐙", label: "Eight-Arm Medic" }
+];
+
+const QUESTION_BANK = [
+  {
+    category: "Daily Teeth Routine",
+    prompt: "You are late for school and you couldn't brush your teeth this morning. What do you do?",
+    options: [
+      {
+        text: "Once a day is good enough. Maybe tonight I will brush them before going to bed.",
+        hp: -14,
+        hygiene: -15,
+        points: 0,
+        outcome: "bad",
+        note: "Brushing only once leaves food bits and plaque behind longer, letting bacteria irritate gums and weaken teeth."
+      },
+      {
+        text: "I waste just two minutes brushing thoroughly my teeth before going to school, and will do the same later!",
+        hp: +8,
+        hygiene: +12,
+        points: 100,
+        outcome: "good",
+        note: "Brushing 2–3 times daily removes plaque and bacteria while saliva helps wash and protect your mouth."
+      },
+      {
+        text: "Better chew a piece of mint gum. Tonight I will brush them!",
+        hp: -8,
+        hygiene: -8,
+        points: 25,
+        outcome: "flat",
+        note: "Minty breath masks odor, but gum doesn’t scrub away sticky plaque along the gumline."
+      }
+    ]
+  },
+  {
+    category: "Earwax & Ear Canal",
+    prompt: "You notice earwax in your outer ear and wonder whether to dig it out or leave your ear’s natural barrier alone.",
+    options: [
+      {
+        text: "Carefully clean/remove only the excess outer wax without poking deep inside",
+        hp: 0,
+        hygiene: +8,
+        points: 50,
+        outcome: "good",
+        note: "Earwax and ear hairs trap dust and pathogens. Removing it doesn’t boost health, but you risk pushing objects deeper can pack wax in or harm the ear canal."
+      },
+      {
+        text: "Leave earwax and ear hairs to do their job trapping dust and microbes",
+        hp: +6,
+        hygiene: +8,
+        points: 75,
+        outcome: "good",
+        note: "Earwax and tiny hairs act as a physical barrier that traps pathogens before they travel deeper."
+      },
+      {
+        text: "Poke inside the ear canal with a sharp or hard object to scrape it out",
+        hp: -18,
+        hygiene: -12,
+        points: 0,
+        outcome: "bad",
+        note: "Inserting objects into the ear canal risks injury and can push debris inward rather than protecting you."
+      }
+    ]
+  },
+  {
+    category: "Something in Your Eye",
+    prompt: "A tiny speck of dust or eyelash gets into your eye during recess.",
+    options: [
+      {
+        text: "Rub and touch your eye with your fingers right away",
+        hp: -15,
+        hygiene: -14,
+        points: 0,
+        outcome: "bad",
+        note: "Touching your eye with hands can transfer germs from surfaces and scratch the delicate eye surface."
+      },
+      {
+        text: "Blink so tears can wash it out.",
+        hp: +8,
+        hygiene: +10,
+        points: 100,
+        outcome: "good",
+        note: "Eyelashes trap particles, and tears wash away pathogens while containing chemicals/enzymes that kill many bacteria."
+      },
+      {
+        text: "Wipe it with a tissue you had sitting in your pocket",
+        hp: -10,
+        hygiene: -10,
+        points: 0,
+        outcome: "bad",
+        note: "Used tissues or pockets can carry germs—clean hands, blinking/tears, or clean water are much safer."
+      }
+    ]
+  },
+  {
+    category: "Bloody Scratch on Arm",
+    prompt: "You scrape your arm on rough bark and see a fresh, slightly bloody scratch.",
+    options: [
+      {
+        text: "Touch and pick at the bloody scratch with the fingers.",
+        hp: -18,
+        hygiene: -16,
+        points: 0,
+        outcome: "bad",
+        note: "A break in the skin lets pathogens enter; touching a fresh cut with dirty fingers raises infection risk."
+      },
+      {
+        text: "Clean the cut, let blood clot/scab form, and keep it covered",
+        hp: +10,
+        hygiene: +14,
+        points: 100,
+        outcome: "good",
+        note: "Intact skin is a waterproof barrier; when cut, blood clots and a scab forms while keeping the wound clean and covered blocks pathogens."
+      },
+      {
+        text: "Ignore it. It will get better by itself.",
+        hp: -12,
+        hygiene: -10,
+        points: 0,
+        outcome: "bad",
+        note: "Open wounds bypass your skin’s outer barrier, giving bacteria an easy entry point."
+      }
+    ]
+  },
+  {
+    category: "Handwashing Habits",
+    prompt: "You just came back from using the bathroom and are about to eat a snack.",
+    options: [
+      {
+        text: "Wash your hands well with soap and water before eating.",
+        hp: +10,
+        hygiene: +15,
+        points: 100,
+        outcome: "good",
+        note: "Washing hands well with soap is one of the most important habits to stop the transmission of pathogens."
+      },
+      {
+        text: "I've washed them before going to the bathroom, I don't need to wash them again!",
+        hp: -16,
+        hygiene: -18,
+        points: 0,
+        outcome: "bad",
+        note: "Pathogens are microscopic! Skipping soap after the bathroom and before eating makes illness much more likely."
+      },
+      {
+        text: "Give a 2-second splash of plain water with no soap",
+        hp: -6,
+        hygiene: -6,
+        points: 30,
+        outcome: "flat",
+        note: "A quick water-only splash leaves many germs behind on skin oils."
+      }
+    ]
+  },
+  {
+    category: "Sneezing & Coughing",
+    prompt: "You suddenly feel a big sneeze coming on in class, and you don't have the time to get a clean tissue!",
+    options: [
+      {
+        text: "Sneeze into your elbow, and then clean yourself with a tissue.",
+        hp: +8,
+        hygiene: +12,
+        points: 100,
+        outcome: "good",
+        note: "Covering your nose and mouth with a tissue and disposing of it safely limits spreading germs to others and yourself."
+      },
+      {
+        text: "Sneeze into a used tissue and keep it stuffed in your pocket all day",
+        hp: -10,
+        hygiene: -12,
+        points: 0,
+        outcome: "bad",
+        note: "Keeping used tissues in pockets or hands spreads germs back onto your skin and clothes."
+      },
+      {
+        text: "Sneeze right into your hand.",
+        hp: -14,
+        hygiene: -15,
+        points: 0,
+        outcome: "bad",
+        note: "Bare hands carry sneezed pathogens straight onto shared objects and faces."
+      }
+    ]
+  },
+  {
+    category: "Sharing Personal Items",
+    prompt: "A classmate asks to drink some water from your bottle.",
+    options: [
+      {
+        text: "Avoid giving them water.",
+        hp: +8,
+        hygiene: +10,
+        points: 100,
+        outcome: "good",
+        note: "While it could be seen as bad, not sharing cups, plates, or cutlery—and not touching other people’s tissues or hankies—helps block transmission of bacteria."
+      },
+      {
+        text: "Give them your bottle right away!",
+        hp: -12,
+        hygiene: -14,
+        points: 0,
+        outcome: "bad",
+        note: "Sharing utensils/cups or handling others’ used tissues easily passes bacteria and viruses between people."
+      },
+      {
+        text: "Give them your bottle, and go rinse it with water before drinking from it again.",
+        hp: +2,
+        hygiene: +4,
+        points: 50,
+        outcome: "flat",
+        note: "Using your own cup is a solid habit, though proper washing keeps dishes much cleaner."
+      }
+    ]
+  },
+  {
+    category: "Food & Cooking Safety",
+    prompt: "You are helping prepare food in the kitchen.",
+    options: [
+      {
+        text: "Wash hands and clean surfaces, cook food thoroughly, and keep hot food hot / cold food chilled",
+        hp: +10,
+        hygiene: +12,
+        points: 100,
+        outcome: "good",
+        note: "Clean hands/surfaces, thorough cooking (which kills bacteria), covering food, and proper temperatures prevent food-borne illness."
+      },
+      {
+        text: "Leave a dish of food uncovered on the table for hours and eat it cold",
+        hp: -14,
+        hygiene: -12,
+        points: 0,
+        outcome: "bad",
+        note: "Leaving food uncovered and unchilled lets bacteria reach food and multiply, causing food-borne sickness."
+      },
+      {
+        text: "Help cook while feeling sick with a cold or stomach bug",
+        hp: -10,
+        hygiene: -12,
+        points: 0,
+        outcome: "bad",
+        note: "Food shouldn’t be prepared when you are sick because pathogens can spread into the food."
+      }
+    ]
+  },
+  {
+    category: "Stomach Acid Defense",
+    prompt: "During snack time, one of your candies falls on the floor.",
+    options: [
+      {
+        text: "You avoid eating the food.",
+        hp: +7,
+        hygiene: +6,
+        points: 100,
+        outcome: "good",
+        note: "Stomach acid acts as a chemical barrier that kills many pathogens swallowed with food, but it's better to not overwhelm it with too many bacteria!"
+      },
+      {
+        text: "You take it and eat it with a drink of a sugary soda. Sugar boosts stomach acids!",
+        hp: -16,
+        hygiene: -10,
+        points: 0,
+        outcome: "bad",
+        note: "Sugary drinks don’t strengthen your acid barrier. Your body already produces stomach acid naturally."
+      },
+      {
+        text: "You take it from the floor in less than 5 seconds and eat it.",
+        hp: -16,
+        hygiene: -10,
+        points: 0,
+        outcome: "bad",
+        note: "Bacteria don't need that much time to get to the food, don't risk it!"
+      }
+    ]
+  },
+  {
+    category: "Airways, Mucus & Cilia",
+    prompt: "You breathe in dusty air filled with tiny particles and bacteria.",
+    options: [
+      {
+        text: "Let sticky mucus trap pathogens while tiny airway hairs sweep mucus up and out",
+        hp: +8,
+        hygiene: +8,
+        points: 100,
+        outcome: "good",
+        note: "Mucus lines airways to trap dirt and pathogens, and little hairs (cilia) move mucus up and out so most bacteria don’t reach lung capillaries."
+      },
+      {
+        text: "Hold your breath until your face turns purple instead of breathing",
+        hp: -12,
+        hygiene: 0,
+        points: 0,
+        outcome: "bad",
+        note: "You need steady breathing—your airways already have built-in mucus and tiny hairs to trap and clear invaders."
+      },
+      {
+        text: "Keep breathing normally through a dusty room without ventilation",
+        hp: 0,
+        hygiene: -4,
+        points: 40,
+        outcome: "flat",
+        note: "Your mucus and tiny hairs still work, though dusty air adds extra load to your respiratory defenses."
+      }
+    ]
+  },
+  {
+    category: "Skin Barrier & Sweat/Oil",
+    prompt: "You’ve been playing outside for some time. Now it's dark and you want to keep playing inside you home.",
+    options: [
+      {
+        text: "You go take a shower. Now I feel clean and fresh!",
+        hp: +8,
+        hygiene: +10,
+        points: 100,
+        outcome: "good",
+        note: "Healthy skin is waterproof with a protective layer, and sweat/oil glands produce oil that kills many pathogens."
+      },
+      {
+        text: "I don't need to wash myself. My natural skin oils and sweat protect me!",
+        hp: -16,
+        hygiene: -14,
+        points: 0,
+        outcome: "bad",
+        note: "Sweat/oil glands produce oil that kills many pathogens, but it always helps to clean all of them away before touching objects in the house."
+      },
+      {
+        text: "I wash my hands. I will have a shower later!",
+        hp: -4,
+        hygiene: -6,
+        points: 35,
+        outcome: "flat",
+        note: "It's good to remove germs from your hands before touching objects in the house, but it would be better to also wash the sweat away."
+      }
+    ]
+  },
+  {
+    category: "Mosquito Vectors",
+    prompt: "It’s dusk near standing water and mosquitoes are buzzing around.",
+    options: [
+      {
+        text: "Use insect repellent, wear protective clothing/nets, and avoid bites",
+        hp: +9,
+        hygiene: +8,
+        points: 100,
+        outcome: "good",
+        note: "Mosquitoes act as vectors that spread diseases like malaria when they bite; repellent, nets, and covering up help prevent bites."
+      },
+      {
+        text: "Sit still in shorts with no repellent while mosquitoes land on your legs",
+        hp: -14,
+        hygiene: -8,
+        points: 0,
+        outcome: "bad",
+        note: "Mosquito bites can transmit disease-causing parasites/pathogens—avoiding bites is key."
+      },
+      {
+        text: "Wave your hand lazily once and keep sitting by the stagnant pond",
+        hp: -6,
+        hygiene: -4,
+        points: 30,
+        outcome: "flat",
+        note: "Waving once doesn’t stop bites near standing water where mosquitoes breed."
+      }
+    ]
+  },
+  {
+    category: "After Pets & Gardening",
+    prompt: "You just finished feeding and petting your dog.",
+    options: [
+      {
+        text: "Wash your hands well with soap and water right after",
+        hp: +8,
+        hygiene: +12,
+        points: 100,
+        outcome: "good",
+        note: "Soil and animals can carry microbes—washing hands well with soap after gardening or touching/feeding animals prevents spread."
+      },
+      {
+        text: "Go straight to eating fruit with soil-covered hands",
+        hp: -15,
+        hygiene: -15,
+        points: 0,
+        outcome: "bad",
+        note: "Soil and unwashed hands can transfer bacteria or parasites straight to your mouth."
+      },
+      {
+        text: "Brush soil off your palms onto your jeans and call it done.",
+        hp: -7,
+        hygiene: -8,
+        points: 30,
+        outcome: "bad",
+        note: "Brushing dry dirt onto clothes leaves microscopic germs on your skin."
+      }
+    ]
+  },
+  {
+    category: "Saliva & Mouth Defense",
+    prompt: "You finish a meal and your mouth has food particles and bacteria.",
+    options: [
+      {
+        text: "Let saliva help wash the mouth and brush your teeth later.",
+        hp: +6,
+        hygiene: +7,
+        points: 100,
+        outcome: "good",
+        note: "Saliva in your mouth helps kill many bacteria and clear debris alongside good oral hygiene."
+      },
+      {
+        text: "Spit on the classroom floor to get rid of saliva",
+        hp: -6,
+        hygiene: -10,
+        points: 0,
+        outcome: "bad",
+        note: "Spitting in shared spaces is unhygienic and can spread germs to others."
+      },
+      {
+        text: "Let saliva help wash the mouth and drink some water.",
+        hp: +3,
+        hygiene: +4,
+        points: 50,
+        outcome: "flat",
+        note: "Water helps rinse a little food debris, though brushing properly is still essential."
+      }
+    ]
+  },
+  {
+    category: "Water Safety",
+    prompt: "You are camping or near unfamiliar water after heavy rain or flooding.",
+    options: [
+      {
+        text: "Use safe, clean drinking water and follow hygiene rules to avoid waterborne disease",
+        hp: +10,
+        hygiene: +12,
+        points: 100,
+        outcome: "good",
+        note: "Water can be contaminated by bacteria, viruses, and parasites—especially after floods/disasters—so safe water is vital."
+      },
+      {
+        text: "Drink untreated floodwater straight from a puddle",
+        hp: -22,
+        hygiene: -18,
+        points: 0,
+        outcome: "bad",
+        note: "Floodwater and contaminated water often contain bacteria, viruses, or parasites that cause serious waterborne illness."
+      },
+      {
+        text: "Look at the water to see if it looks clear and drink it anyway",
+        hp: -12,
+        hygiene: -10,
+        points: 0,
+        outcome: "bad",
+        note: "Clear-looking water can still contain invisible pathogens or parasites."
+      }
+    ]
+  },
+  {
+    category: "Everyday Hygiene Check",
+    prompt: "You blow your nose because of allergies or a mild sniffle.",
+    options: [
+      {
+        text: "Blow gently into a tissue, toss it in the bin, and wash your hands",
+        hp: +8,
+        hygiene: +12,
+        points: 100,
+        outcome: "good",
+        note: "Washing hands after blowing your nose and throwing away used tissues stops germs from spreading."
+      },
+      {
+        text: "Blow your nose and wipe your hand on your sleeve",
+        hp: -10,
+        hygiene: -12,
+        points: 0,
+        outcome: "bad",
+        note: "Wiping nasal mucus on sleeves or hands leaves germs on fabric and skin."
+      },
+      {
+        text: "Leave the crumpled tissue on your desk next to your books",
+        hp: -6,
+        hygiene: -8,
+        points: 25,
+        outcome: "flat",
+        note: "Used tissues left on desks can contaminate hands and nearby school supplies."
+      }
+    ]
+  },
+  {
+    category: "Evening Teeth Brushing",
+    prompt: "It’s bedtime and you only brushed once at 7:00 AM today.",
+    options: [
+      {
+        text: "Brush your teeth before bed so you hit at least 2 times today",
+        hp: +9,
+        hygiene: +11,
+        points: 100,
+        outcome: "good",
+        note: "Brushing before bed clears daytime buildup so bacteria don’t sit on your teeth all night."
+      },
+      {
+        text: "Go to sleep with only 1 brushing all day",
+        hp: -12,
+        hygiene: -12,
+        points: 0,
+        outcome: "bad",
+        note: "Limiting brushing to once a day lets plaque and bacteria build up over long stretches."
+      },
+      {
+        text: "Swish mouthwash for 3 seconds and skip the toothbrush",
+        hp: -5,
+        hygiene: -5,
+        points: 30,
+        outcome: "flat",
+        note: "Rinsing alone doesn’t mechanically scrub plaque off tooth surfaces like a brush does."
+      }
+    ]
+  },
+  {
+    category: "Eye Irritant Response",
+    prompt: "Wind blows a tiny bit of dust toward your eyes on the walk home.",
+    options: [
+      {
+        text: "Blink naturally and let tears + eyelashes protect your eyes",
+        hp: +7,
+        hygiene: +8,
+        points: 100,
+        outcome: "good",
+        note: "Eyelashes trap particles and tears wash away and kill many bacteria."
+      },
+      {
+        text: "Rub both eyes hard with dusty hands",
+        hp: -15,
+        hygiene: -14,
+        points: 0,
+        outcome: "bad",
+        note: "Rubbing eyes with hands pushes particles around, irritates tissues, and introduces germs."
+      },
+      {
+        text: "Squint slightly without rubbing, though your hands are dirty",
+        hp: +2,
+        hygiene: +2,
+        points: 50,
+        outcome: "flat",
+        note: "Keeping hands away from your eyes avoids transferring germs from your fingers."
+      }
+    ]
+  },
+  {
+    category: "Healing Scab Care",
+    prompt: "A scratch from earlier this week now has a dry scab forming over it.",
+    options: [
+      {
+        text: "Leave the scab alone and keep the area clean until skin heals underneath",
+        hp: +8,
+        hygiene: +10,
+        points: 100,
+        outcome: "good",
+        note: "Blood clotting and scab formation protect the healing tissue underneath from invading pathogens."
+      },
+      {
+        text: "Peel off the scab and poke the fresh pink skin with a finger",
+        hp: -16,
+        hygiene: -14,
+        points: 0,
+        outcome: "bad",
+        note: "Pulling off a scab early reopens the wound barrier and invites pathogens in."
+      },
+      {
+        text: "Accidentally brush against it gently while grabbing a bag",
+        hp: -3,
+        hygiene: -2,
+        points: 40,
+        outcome: "flat",
+        note: "A light accidental bump is common—just avoid picking or re-opening the scab."
+      }
+    ]
+  },
+  {
+    category: "Physical vs. Chemical Barriers",
+    prompt: "Your character faces a wave of microscopic invaders. Which combo matches your body’s defenses?",
+    options: [
+      {
+        text: "Physical barriers (skin, hair, mucus) + chemical barriers (tears, saliva, stomach acid, skin oil)",
+        hp: +10,
+        hygiene: +10,
+        points: 100,
+        outcome: "good",
+        note: "Your body combines physical barriers like skin and hair with chemical barriers like tears, saliva, and stomach acid."
+      },
+      {
+        text: "Only your fingernails—nothing else in the body blocks pathogens",
+        hp: -12,
+        hygiene: -10,
+        points: 0,
+        outcome: "bad",
+        note: "Your body has multiple physical and chemical barriers working together across skin, eyes, airways, mouth, and stomach."
+      },
+      {
+        text: "Only stomach acid—skin and tears don’t do anything",
+        hp: -8,
+        hygiene: -8,
+        points: 20,
+        outcome: "bad",
+        note: "Skin, hair/earwax, mucus, tears, and saliva all help stop pathogens before or after entry."
+      }
+    ]
+  },
+  {
+    category: "Kitchen Utensils & Storage",
+    prompt: "You’re setting out food for a family meal.",
+    options: [
+      {
+        text: "Use clean serving utensils, cover food, and store leftovers properly",
+        hp: +8,
+        hygiene: +10,
+        points: 100,
+        outcome: "good",
+        note: "Clean serving utensils, covering food, and chilling cold food / keeping hot food hot reduce contamination."
+      },
+      {
+        text: "Use the same dirty spoon that sat on the counter all afternoon",
+        hp: -12,
+        hygiene: -12,
+        points: 0,
+        outcome: "bad",
+        note: "Dirty utensils can carry bacteria straight onto food served to everyone."
+      },
+      {
+        text: "Cover the food bowl with a plate, but leave hot food sitting out for hours",
+        hp: -4,
+        hygiene: -4,
+        points: 40,
+        outcome: "flat",
+        note: "Covering helps keep flies and dust off, but safe temperature control matters too."
+      }
+    ]
+  },
+  {
+    category: "Ear Hygiene Reality Check",
+    prompt: "A friend asks if removing earwax will instantly double their character’s health bar.",
+    options: [
+      {
+        text: "No—removing earwax doesn’t boost health, and earwax helps trap pathogens",
+        hp: +6,
+        hygiene: +6,
+        points: 100,
+        outcome: "good",
+        note: "Earwax and hairs trap pathogens; taking wax out doesn’t make your health bar shoot up."
+      },
+      {
+        text: "Yes—scooping out all earwax gives +50 bonus health immediately",
+        hp: 0,
+        hygiene: -4,
+        points: 25,
+        outcome: "flat",
+        note: "0 HP gained! Earwax isn’t a penalty to erase—it’s part of your ear’s natural trapping barrier."
+      },
+      {
+        text: "Jam a cotton swab deep into the ear canal to push wax out",
+        hp: -15,
+        hygiene: -10,
+        points: 0,
+        outcome: "bad",
+        note: "Pushing deep into the ear canal can injure delicate structures or pack wax tighter."
+      }
+    ]
+  },
+  {
+    category: "After-School Routine",
+    prompt: "You get home from school and want a snack right away.",
+    options: [
+      {
+        text: "Wash hands with soap and water first, then grab a healthy snack",
+        hp: +8,
+        hygiene: +12,
+        points: 100,
+        outcome: "good",
+        note: "Washing hands with soap before eating clears off germs picked up during the school day."
+      },
+      {
+        text: "Grab chips with unwashed hands right after riding the bus",
+        hp: -14,
+        hygiene: -14,
+        points: 0,
+        outcome: "bad",
+        note: "Shared handles, desks, and transit surfaces can carry germs straight onto food and into your mouth."
+      },
+      {
+        text: "Rub your hands on your shirt instead of using soap and water",
+        hp: -6,
+        hygiene: -7,
+        points: 25,
+        outcome: "flat",
+        note: "Wiping hands on clothes doesn’t wash away microbes effectively."
+      }
+    ]
+  },
+  {
+    category: "Coughing Etiquette",
+    prompt: "You start coughing a bit during a group project.",
+    options: [
+      {
+        text: "Cover your mouth with a tissue, dispose of it safely, and wash hands",
+        hp: +8,
+        hygiene: +12,
+        points: 100,
+        outcome: "good",
+        note: "Covering coughs with a tissue and disposing of it safely helps stop pathogens from spreading."
+      },
+      {
+        text: "Cough openly toward your teammates’ faces",
+        hp: -14,
+        hygiene: -15,
+        points: 0,
+        outcome: "bad",
+        note: "Coughing uncovered spreads respiratory droplets and pathogens to people nearby."
+      },
+      {
+        text: "Hold a used tissue in your hand for the rest of class without washing",
+        hp: -7,
+        hygiene: -9,
+        points: 25,
+        outcome: "flat",
+        note: "Holding used tissues or keeping them in hands/pockets risks spreading germs."
+      }
+    ]
+  }
+];
+
+let state = {
+  charName: "Explorer",
+  hp: 100,
+  hygiene: 80,
+  score: 0,
+  runLength: 12,
+  questions: [],
+  index: 0,
+  smart: 0,
+  neutral: 0,
+  risky: 0,
+  avatar: AVATARS[0],
+  log: [],
+  answeredCurrent: false
+};
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function clamp(val, min, max) {
+  return Math.max(min, Math.min(max, val));
+}
+
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function pickRandomAvatar() {
+  state.avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+}
+
+function toggleMode() {
+  state.runLength = state.runLength === 12 ? QUESTION_BANK.length : 12;
+  document.getElementById("modeBtn").textContent =
+    state.runLength === 12 ? "Run Length: 12 Qs" : `Run Length: All (${QUESTION_BANK.length})`;
+  openSetupScreen();
+}
+
+function openSetupScreen() {
+  pickRandomAvatar();
+  state.hp = 100;
+  state.hygiene = 80;
+  state.score = 0;
+  state.smart = 0;
+  state.neutral = 0;
+  state.risky = 0;
+  state.index = 0;
+  state.log = [];
+  updateHUD(true);
+
+  const card = document.getElementById("gameCard");
+  card.innerHTML = `
+    <div class="start-screen">
+      <div class="start-emoji" id="previewEmoji">${state.avatar.emoji}</div>
+      <h2 style="margin:0 0 6px; color:var(--accent);">Create Your Defender</h2>
+      <p style="margin:0 0 12px; color:var(--neutral);">
+        Type your character’s name below. Every playthrough assigns a random emoji character and shuffled hygiene encounters!
+      </p>
+      <div class="name-input-group">
+        <input
+          type="text"
+          id="nameInput"
+          class="name-input"
+          maxlength="24"
+          placeholder="Enter character name..."
+          value="${escapeHtml(state.charName === "Explorer" ? "" : state.charName)}"
+        />
+        <button class="btn secondary" type="button" onclick="rerollAvatar()">🎲 Reroll Emoji</button>
+      </div>
+      <button class="btn" style="width:100%; padding:13px; font-size:1.05rem;" onclick="beginRun()">
+        Start Adventure →
+      </button>
+    </div>
+  `;
+
+  const input = document.getElementById("nameInput");
+  input.focus();
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") beginRun();
+  });
+}
+
+function rerollAvatar() {
+  let next = state.avatar;
+  while (next.emoji === state.avatar.emoji && AVATARS.length > 1) {
+    next = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+  }
+  state.avatar = next;
+  const prevEl = document.getElementById("previewEmoji");
+  if (prevEl) prevEl.textContent = state.avatar.emoji;
+  updateHUD(true);
+}
+
+function beginRun() {
+  const input = document.getElementById("nameInput");
+  const rawName = input ? input.value.trim() : "";
+  state.charName = rawName.length > 0 ? rawName : state.avatar.label;
+
+  state.hp = 100;
+  state.hygiene = 80;
+  state.score = 0;
+  state.smart = 0;
+  state.neutral = 0;
+  state.risky = 0;
+  state.index = 0;
+  state.log = [];
+  state.answeredCurrent = false;
+
+  const picked = shuffle(QUESTION_BANK).slice(0, Math.min(state.runLength, QUESTION_BANK.length));
+  state.questions = picked.map(q => ({
+    ...q,
+    shuffledOptions: shuffle(q.options)
+  }));
+
+  updateHUD(false);
+  renderQuestion();
+}
+
+function updateHUD(isSetup = false) {
+  document.getElementById("avatarEmoji").textContent = state.avatar.emoji;
+  document.getElementById("avatarName").textContent = state.charName;
+  document.getElementById("avatarRole").textContent = state.avatar.label;
+
+  document.getElementById("hpText").textContent = `${state.hp} / 100 HP`;
+  const hpBar = document.getElementById("hpBar");
+  hpBar.style.width = `${state.hp}%`;
+  hpBar.style.backgroundColor =
+    state.hp > 60 ? "#22c55e" : state.hp > 30 ? "#eab308" : "#ef4444";
+
+  document.getElementById("hygieneText").textContent = `${state.hygiene}%`;
+  const hygBar = document.getElementById("hygieneBar");
+  hygBar.style.width = `${state.hygiene}%`;
+  hygBar.style.backgroundColor =
+    state.hygiene > 60 ? "#38bdf8" : state.hygiene > 30 ? "#eab308" : "#ef4444";
+
+  document.getElementById("scoreText").textContent = `${state.score} pts`;
+
+  const total = isSetup ? state.runLength : state.questions.length;
+  const shownIdx = isSetup ? 0 : Math.min(state.index + 1, total);
+  document.getElementById("qProgress").textContent = `${shownIdx} / ${total}`;
+  document.getElementById("smartCount").textContent = state.smart;
+  document.getElementById("neutralCount").textContent = state.neutral;
+  document.getElementById("riskCount").textContent = state.risky;
+}
+
+function animateAvatar(type) {
+  const el = document.getElementById("avatarEmoji");
+  el.classList.remove("hurt", "heal");
+  void el.offsetWidth;
+  if (type === "bad") el.classList.add("hurt");
+  if (type === "good") el.classList.add("heal");
+  setTimeout(() => el.classList.remove("hurt", "heal"), 450);
+}
+
+function renderQuestion() {
+  state.answeredCurrent = false;
+  const card = document.getElementById("gameCard");
+
+  if (state.hp <= 0 || state.index >= state.questions.length) {
+    renderSummary();
+    return;
+  }
+
+  const q = state.questions[state.index];
+  card.innerHTML = `
+    <span class="tag">${q.category}</span>
+    <p class="scenario-text">${q.prompt}</p>
+    <div class="choices" id="choicesBox"></div>
+    <div class="feedback" id="feedbackBox"></div>
+    <div class="next-row" id="nextRow" style="display:none;">
+      <span style="color:#94a3b8; font-size:0.9rem;">
+        ${state.index + 1 < state.questions.length ? "Ready for the next daily moment?" : "Final moment complete!"}
+      </span>
+      <button class="btn" onclick="nextStep()">
+        ${state.index + 1 < state.questions.length ? "Next Action →" : "See Final Result 🏆"}
+      </button>
+    </div>
+  `;
+
+  const choicesBox = document.getElementById("choicesBox");
+  q.shuffledOptions.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = `${String.fromCharCode(65 + i)}. ${opt.text}`;
+    btn.onclick = () => chooseOption(opt);
+    choicesBox.appendChild(btn);
+  });
+}
+
+function chooseOption(opt) {
+  if (state.answeredCurrent) return;
+  state.answeredCurrent = true;
+
+  document.querySelectorAll(".choice-btn").forEach(b => (b.disabled = true));
+
+  const prevHp = state.hp;
+  state.hp = clamp(state.hp + opt.hp, 0, 100);
+  state.hygiene = clamp(state.hygiene + opt.hygiene, 0, 100);
+  const actualHpDiff = state.hp - prevHp;
+
+  // Score calculation: base question points + small hygiene shield bonus on smart actions
+  const shieldBonus = opt.outcome === "good" ? Math.round(state.hygiene * 0.2) : 0;
+  const earnedPoints = opt.points + shieldBonus;
+  state.score += earnedPoints;
+
+  if (opt.outcome === "good") state.smart++;
+  else if (opt.outcome === "flat") state.neutral++;
+  else state.risky++;
+
+  animateAvatar(opt.outcome);
+  updateHUD(false);
+
+  const q = state.questions[state.index];
+  state.log.push({
+    category: q.category,
+    choice: opt.text,
+    hpDiff: actualHpDiff,
+    points: earnedPoints,
+    outcome: opt.outcome
+  });
+
+  const fb = document.getElementById("feedbackBox");
+  fb.className = `feedback show ${opt.outcome}`;
+
+  const hpSign = actualHpDiff > 0 ? `+${actualHpDiff}` : `${actualHpDiff}`;
+  const hygSign = opt.hygiene > 0 ? `+${opt.hygiene}%` : `${opt.hygiene}%`;
+  const pillClass =
+    opt.outcome === "good" ? "delta-good" : opt.outcome === "flat" ? "delta-flat" : "delta-bad";
+
+  fb.innerHTML = `
+    <div>
+      <span class="delta-pill ${pillClass}">HP ${hpSign}</span>
+      <span class="delta-pill ${pillClass}">Hygiene/Shield ${hygSign}</span>
+      <span class="delta-pill delta-score">+${earnedPoints} pts</span>
+    </div>
+    <p style="margin:8px 0 0; font-size:0.95rem;">${opt.note}</p>
+  `;
+
+  const nextRow = document.getElementById("nextRow");
+  nextRow.style.display = "flex";
+  if (state.hp <= 0) {
+    nextRow.innerHTML = `
+      <span style="color:#f87171; font-weight:700;">${escapeHtml(state.charName)}’s health bar hit 0 HP!</span>
+      <button class="btn" onclick="renderSummary()">View Final Screen →</button>
+    `;
+  }
+}
+
+function nextStep() {
+  state.index++;
+  updateHUD(false);
+  renderQuestion();
+}
+
+function renderSummary() {
+  const card = document.getElementById("gameCard");
+  // Final survival bonus if alive
+  const survivalBonus = state.hp > 0 ? state.hp + state.hygiene : 0;
+  const finalScore = state.score + survivalBonus;
+
+  let rank = "Solid Body Defender";
+  if (state.hp <= 0) {
+    rank = "Health Bar Depleted — Try Again!";
+  } else if (state.hp >= 85 && state.hygiene >= 80) {
+    rank = "Master Hygiene & Defense Champion";
+  } else if (state.hp >= 50) {
+    rank = "Steady Immune Guardian";
+  }
+
+  const hpColor = state.hp > 60 ? "#22c55e" : state.hp > 30 ? "#eab308" : "#ef4444";
+  const hygColor = state.hygiene > 60 ? "#38bdf8" : state.hygiene > 30 ? "#eab308" : "#ef4444";
+
+  const logHtml = state.log
+    .map((entry, idx) => {
+      const sign = entry.hpDiff > 0 ? `+${entry.hpDiff}` : `${entry.hpDiff}`;
+      return `<div class="log-item"><strong>${idx + 1}. [${entry.category}]</strong> ${entry.choice} — <strong>HP ${sign}</strong> | <strong>+${entry.points} pts</strong></div>`;
+    })
+    .join("");
+
+  card.innerHTML = `
+    <div class="summary-box">
+      <div class="summary-emoji">${state.avatar.emoji}</div>
+      <div class="summary-char-name">${escapeHtml(state.charName)}</div>
+      <div class="summary-rank">${rank}</div>
+
+      <div class="summary-stats-grid">
+        <div class="stat-tile">
+          <div class="stat-tile-label">⭐ Final Score</div>
+          <div class="stat-tile-val" style="color:var(--yellow);">${finalScore} pts</div>
+          <div style="font-size:0.75rem; color:var(--neutral); margin-top:2px;">
+            (${state.score} quiz + ${survivalBonus} survival bonus)
+          </div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-label">❤️ Final Health</div>
+          <div class="stat-tile-val" style="color:${hpColor};">${state.hp} / 100 HP</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-label">🧼 Final Hygiene</div>
+          <div class="stat-tile-val" style="color:${hygColor};">${state.hygiene}%</div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="openSetupScreen()">🎲 Play Again with a New Character</button>
+      <div class="log-list">
+        <strong>Adventure Log for ${escapeHtml(state.charName)}:</strong>
+        ${logHtml || "<p>No actions recorded.</p>"}
+      </div>
+    </div>
+  `;
+}
+
+openSetupScreen();
+</script>
+</body>
+</html>
